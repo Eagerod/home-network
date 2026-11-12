@@ -1235,6 +1235,11 @@ resources:
     parameters:
       - NAME=readme
     tags:: [garage]
+  - name: readme-external-ingress
+    file: garage/bucket-ingress-external.yaml
+    parameters:
+      - NAME=readme
+    tags:: [garage]
   - name: blob-internal-ingress
     file: garage/bucket-ingress-internal.yaml
     parameters:
