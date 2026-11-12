@@ -109,6 +109,7 @@ spec:
   tls:
     - hosts:
         - internal.aleemhaji.com
+      secretName: external-certificate-files
   rules:
     - host: internal.aleemhaji.com
       http:

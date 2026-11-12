@@ -11,7 +11,6 @@ data:
     addn-hosts=/etc/pihole/kube.list
   lan.list: |
     192.168.1.42 trunk.internal.aleemhaji.com. trunk
-    ${INGRESS_IP} internal.aleemhaji.com heimdall
     ${INGRESS_IP} pi.hole pihole
 ---
 apiVersion: v1

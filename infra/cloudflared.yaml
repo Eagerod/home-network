@@ -20,8 +20,22 @@ data:
     no-autoupdate: true
 
     ingress:
+      - hostname: "blob.aleemhaji.com"
+        service: https://nginx-ingress-external-tcp.ingress-nginx.svc.cluster.local:443
+        originRequest:
+          originServerName: "blob.aleemhaji.com"
       - hostname: "readme.aleemhaji.com"
-        service: http://garage.default.svc.cluster.local:3902
+        service: https://nginx-ingress-external-tcp.ingress-nginx.svc.cluster.local:443
+        originRequest:
+          originServerName: "readme.aleemhaji.com"
+      - hostname: "internal.aleemhaji.com"
+        service: https://nginx-ingress-external-tcp.ingress-nginx.svc.cluster.local:443
+        originRequest:
+          originServerName: "internal.aleemhaji.com"
+      - hostname: "aleemhaji.com"
+        service: https://nginx-ingress-external-tcp.ingress-nginx.svc.cluster.local:443
+        originRequest:
+          originServerName: "aleemhaji.com"
       - service: http_status:404
 ---
 apiVersion: apps/v1
