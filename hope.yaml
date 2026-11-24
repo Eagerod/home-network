@@ -175,6 +175,23 @@ resources:
       - JOBS_SHELL_CLEANER_SCRIPT=infra/namespace/delete-manual-jobs-script.sh
       - JOBS_SHELL_MONITOR_SCRIPT=infra/namespace/list-failed-jobs-script.sh
     tags: [namespaces]
+  - name: envoy-gateway-system-namespace
+    file: infra/namespace/namespace.yaml
+    parameters:
+      - NAMESPACE=envoy-gateway-system
+      - DOCKER_REGISTRY_HOSTNAME
+      - DOCKER_CONFIG_JSON_FILE_CONTENTS_BASE64
+      - SLACK_BOT_ALERTING_CHANNEL
+      - INCLUDE_EXTERNAL_CERTS=true
+      - INCLUDE_BARE_DOMAIN=true
+      - POD_KILLER_CONTAINER_RESTART_LIMIT=10
+      - JOB_RETENTION_WINDOW=1 month
+    fileParameters:
+      - UPDATE_SECRETS_SCRIPT=infra/namespace/certbot-copy-script.sh
+      - POD_KILLER_SCRIPT=infra/namespace/pod-killer-script.sh
+      - JOBS_SHELL_CLEANER_SCRIPT=infra/namespace/delete-manual-jobs-script.sh
+      - JOBS_SHELL_MONITOR_SCRIPT=infra/namespace/list-failed-jobs-script.sh
+    tags: [namespaces]
   - name: dev-namespace
     file: infra/namespace/namespace.yaml
     parameters:
@@ -283,11 +300,17 @@ resources:
   - name: calico
     file: infra/cluster/calico.yaml
     tags: [network]
+  - name: envoy-gateway-helm
+    helm:
+      namespace: envoy-gateway-system
+      release: gateway-helm
+      chart: oci://docker.io/envoyproxy/gateway-helm
+      version: "v1.9.4"
   - name: kubernetes-dashboard-helm
     helm:
       namespace: kubernetes-dashboard
       repo: kubernetes-dashboard
-      name: kubernetes-dashboard
+      release: kubernetes-dashboard
       path: https://kubernetes.github.io/dashboard/
       chart: kubernetes-dashboard/kubernetes-dashboard
       version: "7.11.1"
@@ -357,6 +380,14 @@ resources:
       - METALLB_SYSTEM_MEMBERLIST_SECRET_KEY_BASE64
       - *metallb_address_range
     tags: [network, load-balancer]
+  - name: envoy-gateway-class
+    file: infra/cluster/gateway-class.yaml
+    tags: [network, gateway]
+  - name: default-internal-gateway
+    file: infra/cluster/internal-gateway.yaml
+    parameters:
+      - NAMESPACE=default
+    tags: [network, gateway]
   - name: ingress-controller
     file: infra/cluster/nginx-ingress-daemonset-plus-tcp-udp-proxy.yaml
     tags: [network, ingress, ingress-internal]
