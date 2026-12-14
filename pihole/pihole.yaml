@@ -10,7 +10,7 @@ data:
   03-kube.conf: |
     addn-hosts=/etc/pihole/kube.list
   lan.list: |
-    192.168.1.42 trunk.internal.aleemhaji.com. trunk
+    ${INGRESS_IP} internal.aleemhaji.com heimdall
     ${INGRESS_IP} pi.hole pihole
 ---
 apiVersion: v1
@@ -29,6 +29,9 @@ rules:
   - apiGroups: ["networking.k8s.io"]
     resources: ["ingresses"]
     verbs: ["list", "watch"]
+  - apiGroups: ["gateway.networking.k8s.io"]
+    resources: ["httproutes"]
+    verbs: ["get", "list", "watch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
@@ -132,7 +135,7 @@ spec:
             - name: PIHOLE_DNS_
               value: "8.8.8.8;8.8.4.4"
             - name: DNSSEC
-              value: "true"
+              value: "false"
           volumeMounts:
             - name: config-root
               mountPath: /etc/dnsmasq.d/02-lan.conf
@@ -161,12 +164,16 @@ spec:
           # Maybe I should have a temporary pihole pod without this hooked up
           #   to it, and once the registry is definitely up and resolvable,
           #   replace it with this pod?
-          image: registry.internal.aleemhaji.com/hostsfile-daemon:0.5.0
+          image: registry.internal.aleemhaji.com/hostsfile-daemon:0.6.1
           args:
             - --ingress-ip
             - ${INGRESS_IP}
+            - --gateway-ip
+            - 192.168.200.33
             - --search-domain
             - internal.aleemhaji.com
+            - --gateway
+            - default/internal
       volumes:
         - name: pihole-static-config
           configMap:

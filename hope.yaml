@@ -921,11 +921,6 @@ resources:
     fileParameters:
       - BACKUP_SCRIPT=uptime-kuma/backup.js
     tags: [apps, uptime-kuma]
-  - name: knowledge-ingress
-    file: garage/bucket-ingress-internal.yaml
-    parameters:
-      - NAME=knowledge
-    tags: [apps, web, logseq, knowledge]
   # endregion
   # region: NFS-Share + Port Forwarded Services
   # This block of services include resources that need access to shared
@@ -1251,18 +1246,18 @@ resources:
     parameters:
       - LOAD_BALANCER_IP=192.168.200.210
     tags: [garage]
-  - name: archive-ingress
-    file: garage/bucket-ingress-internal.yaml
+  - name: archive-internal-route
+    file: garage/bucket-route-internal.yaml
     parameters:
       - NAME=archive
     tags:: [garage]
-  - name: build-ingress
-    file: garage/bucket-ingress-internal.yaml
+  - name: build-internal-route
+    file: garage/bucket-route-internal.yaml
     parameters:
       - NAME=build
     tags:: [garage]
-  - name: readme-internal-ingress
-    file: garage/bucket-ingress-internal.yaml
+  - name: readme-internal-route
+    file: garage/bucket-route-internal.yaml
     parameters:
       - NAME=readme
     tags:: [garage]
@@ -1271,8 +1266,8 @@ resources:
     parameters:
       - NAME=readme
     tags:: [garage]
-  - name: blob-internal-ingress
-    file: garage/bucket-ingress-internal.yaml
+  - name: blob-internal-route
+    file: garage/bucket-route-internal.yaml
     parameters:
       - NAME=blob
     tags:: [garage]
@@ -1281,6 +1276,11 @@ resources:
     parameters:
       - NAME=blob
     tags:: [garage]
+  - name: knowledge-internal-route
+    file: garage/bucket-route-internal.yaml
+    parameters:
+      - NAME=knowledge
+    tags: [apps, web, logseq, knowledge]
   - name: garage-mirror-job-image
     build:
       path: garage/mirror-job
