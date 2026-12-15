@@ -86,38 +86,47 @@ spec:
   selector:
     app: rabbitmq
 ---
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
 metadata:
   name: rabbitmq-management-redirect
   namespace: tasks
-  annotations:
-    nginx.ingress.kubernetes.io/temporal-redirect: https://rabbitmq-management.internal.aleemhaji.com
 spec:
-  ingressClassName: nginx
+  hostnames:
+    - rabbitmq-management
+    - rabbitmq-management.home
+  parentRefs:
+    - name: internal
+      port: 80
   rules:
-    - host: rabbitmq-management
-    - host: rabbitmq-management.home
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            hostname: rabbitmq-management.internal.aleemhaji.com
+            statusCode: 302
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
 ---
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
 metadata:
-  name: rabbitmq-management
+  name: rabbitmq-management-internal-aleemhaji-com
   namespace: tasks
 spec:
-  ingressClassName: nginx
-  tls:
-    - hosts:
-        - rabbitmq-management.internal.aleemhaji.com
-      secretName: internal-certificate-files
+  hostnames:
+    - rabbitmq-management.internal.aleemhaji.com
+  parentRefs:
+    - name: internal
+      port: 443
+      sectionName: https
   rules:
-    - host: rabbitmq-management.internal.aleemhaji.com
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: rabbitmq
-                port:
-                  number: 15672
+    - backendRefs:
+        - name: rabbitmq
+          port: 15672
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
