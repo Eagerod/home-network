@@ -314,7 +314,7 @@ resources:
       path: https://kubernetes.github.io/dashboard/
       chart: kubernetes-dashboard/kubernetes-dashboard
       version: "7.11.1"
-  - name: kubernetes-dashboard-ingress
+  - name: kubernetes-dashboard-internal-route
     file: infra/services/kubernetes-dashboard-ingress.yaml
     tags: [apps, dashboard]
   - name: metrics-server
