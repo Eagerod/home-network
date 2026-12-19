@@ -146,9 +146,22 @@ spec:
       sectionName: https
   rules:
     - backendRefs:
-        - name: unifi-tcp
-          port: 8443
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: unifi-backend
       matches:
         - path:
             type: PathPrefix
             value: /
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: unifi-backend
+spec:
+  endpoints:
+    - fqdn:
+        hostname: unifi-tcp.default.svc.cluster.local
+        port: 8443
+  tls:
+    insecureSkipVerify: true
