@@ -383,6 +383,9 @@ resources:
   - name: envoy-gateway-class
     file: infra/cluster/gateway-class.yaml
     tags: [network, gateway]
+  - name: envoy-gateway-config
+    file: infra/cluster/gateway-config.yaml
+    tags: [network, gateway]
   - name: default-internal-gateway
     file: infra/cluster/internal-gateway.yaml
     parameters:
