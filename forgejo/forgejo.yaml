@@ -90,28 +90,3 @@ spec:
       targetPort: 2222
   selector:
     app: forgejo
----
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: gitea-redirect
-  namespace: dev
-spec:
-  hostnames:
-    - gitea
-    - gitea.home
-    - gitea.internal.aleemhaji.com
-  parentRefs:
-    - name: internal
-      port: 80
-  rules:
-    - filters:
-        - type: RequestRedirect
-          requestRedirect:
-            scheme: https
-            hostname: forgejo.internal.aleemhaji.com
-            statusCode: 302
-      matches:
-        - path:
-            type: PathPrefix
-            value: /
