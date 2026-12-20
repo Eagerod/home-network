@@ -9,6 +9,7 @@ spec:
     - dashboard.home
   parentRefs:
     - name: internal
+      namespace: default
       port: 80
   rules:
     - filters:
@@ -32,6 +33,7 @@ spec:
     - dashboard.internal.aleemhaji.com
   parentRefs:
     - name: internal
+      namespace: default
       port: 443
       sectionName: https
   rules:

@@ -101,6 +101,7 @@ spec:
     - garage.internal.aleemhaji.com
   parentRefs:
     - name: internal
+      namespace: default
       port: 443
       sectionName: https
   rules:

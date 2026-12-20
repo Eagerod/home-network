@@ -97,6 +97,7 @@ spec:
     - rabbitmq-management.home
   parentRefs:
     - name: internal
+      namespace: default
       port: 80
   rules:
     - filters:
@@ -120,6 +121,7 @@ spec:
     - rabbitmq-management.internal.aleemhaji.com
   parentRefs:
     - name: internal
+      namespace: default
       port: 443
       sectionName: https
   rules:

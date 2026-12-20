@@ -229,6 +229,7 @@ spec:
     - pihole.home
   parentRefs:
     - name: internal
+      namespace: default
       port: 80
   rules:
     - filters:
@@ -251,6 +252,7 @@ spec:
     - pi.hole
   parentRefs:
     - name: internal
+      namespace: default
       port: 80
   rules:
     - backendRefs:
@@ -270,6 +272,7 @@ spec:
     - pihole.internal.aleemhaji.com
   parentRefs:
     - name: internal
+      namespace: default
       port: 443
       sectionName: https
   rules:

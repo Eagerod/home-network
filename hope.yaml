@@ -386,10 +386,8 @@ resources:
   - name: envoy-gateway-config
     file: infra/cluster/gateway-config.yaml
     tags: [network, gateway]
-  - name: default-internal-gateway
+  - name: internal-gateway
     file: infra/cluster/internal-gateway.yaml
-    parameters:
-      - NAMESPACE=default
     tags: [network, gateway]
   - name: ingress-controller
     file: infra/cluster/nginx-ingress-daemonset-plus-tcp-udp-proxy.yaml

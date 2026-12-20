@@ -99,6 +99,7 @@ spec:
     - immichkiosk.home
   parentRefs:
     - name: internal
+      namespace: default
       port: 80
   rules:
     - filters:
@@ -122,6 +123,7 @@ spec:
     - immichkiosk.internal.aleemhaji.com
   parentRefs:
     - name: internal
+      namespace: default
       port: 443
       sectionName: https
   rules:
