@@ -112,3 +112,20 @@ spec:
         - path:
             type: PathPrefix
             value: /
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: garage-cors
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: garage-internal-aleemhaji-com
+  cors:
+    allowOrigins:
+    - "https://*.internal.aleemhaji.com"
+    allowHeaders:
+    - "Range"
+    exposeHeaders:
+    - "Content-Length"
