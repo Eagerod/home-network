@@ -6,7 +6,7 @@ metadata:
 spec:
   gatewayClassName: envoy-gateway
   listeners:
-    - name: https
+    - name: https-wildcard
       protocol: HTTPS
       port: 443
       hostname: "*.aleemhaji.com"
@@ -15,6 +15,18 @@ spec:
         certificateRefs:
           - kind: Secret
             name: external-tls
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: https-bare
+      protocol: HTTPS
+      port: 443
+      hostname: "aleemhaji.com"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: external-bare-tls
       allowedRoutes:
         namespaces:
           from: All

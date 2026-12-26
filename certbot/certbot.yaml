@@ -86,7 +86,7 @@ spec:
   parentRefs:
     - name: external
       namespace: default
-      sectionName: https
+      sectionName: https-bare
   hostnames:
     - aleemhaji.com
   rules:
@@ -106,7 +106,7 @@ spec:
   parentRefs:
     - name: external
       namespace: default
-      sectionName: https
+      sectionName: https-wildcard
   hostnames:
     - internal.aleemhaji.com
   rules:
