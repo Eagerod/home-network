@@ -169,6 +169,7 @@ resources:
       - INCLUDE_BARE_DOMAIN=true
       - INCLUDE_INTERNAL_TLS=true
       - INCLUDE_EXTERNAL_TLS=true
+      - INCLUDE_EXTERNAL_BARE_TLS=true
       - POD_KILLER_CONTAINER_RESTART_LIMIT=10
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -188,6 +189,7 @@ resources:
       - INCLUDE_BARE_DOMAIN=true
       - INCLUDE_INTERNAL_TLS=false
       - INCLUDE_EXTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_BARE_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=10
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -207,6 +209,7 @@ resources:
       - INCLUDE_BARE_DOMAIN=false
       - INCLUDE_INTERNAL_TLS=false
       - INCLUDE_EXTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_BARE_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=10
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -226,6 +229,7 @@ resources:
       - INCLUDE_BARE_DOMAIN=false
       - INCLUDE_INTERNAL_TLS=false
       - INCLUDE_EXTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_BARE_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=10
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -245,6 +249,7 @@ resources:
       - INCLUDE_BARE_DOMAIN=false
       - INCLUDE_INTERNAL_TLS=false
       - INCLUDE_EXTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_BARE_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=9999
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -264,6 +269,7 @@ resources:
       - INCLUDE_BARE_DOMAIN=false
       - INCLUDE_INTERNAL_TLS=false
       - INCLUDE_EXTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_BARE_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=10
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -283,6 +289,7 @@ resources:
       - INCLUDE_BARE_DOMAIN=false
       - INCLUDE_INTERNAL_TLS=false
       - INCLUDE_EXTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_BARE_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=10
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -302,6 +309,7 @@ resources:
       - INCLUDE_BARE_DOMAIN=false
       - INCLUDE_INTERNAL_TLS=false
       - INCLUDE_EXTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_BARE_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=10
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:

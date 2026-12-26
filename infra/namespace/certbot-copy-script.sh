@@ -8,6 +8,7 @@
 #   INCLUDE_INTERNAL_CERTS  create the internal wildcard tls secrets   (default: true)
 #   INCLUDE_INTERNAL_TLS     create a kubernetes.io/tls secret "internal-tls" (default: false)
 #   INCLUDE_EXTERNAL_TLS     create a kubernetes.io/tls secret "external-tls" (default: false)
+#   INCLUDE_EXTERNAL_BARE_TLS create a kubernetes.io/tls secret "external-bare-tls" (default: false)
 #
 # Values are matched case-insensitively; true/yes/1/on enable, anything else disables.
 set -euf
@@ -30,12 +31,14 @@ BARE_DOMAIN_ARCHIVE=/etc/letsencrypt/archive/aleemhaji.com
 
 INTERNAL_TLS_SECRET_NAME=internal-tls
 EXTERNAL_TLS_SECRET_NAME=external-tls
+EXTERNAL_BARE_TLS_SECRET_NAME=external-bare-tls
 
 INCLUDE_EXTERNAL_CERTS="${INCLUDE_EXTERNAL_CERTS:-false}"
 INCLUDE_BARE_DOMAIN="${INCLUDE_BARE_DOMAIN:-false}"
 INCLUDE_INTERNAL_CERTS="${INCLUDE_INTERNAL_CERTS:-true}"
 INCLUDE_INTERNAL_TLS="${INCLUDE_INTERNAL_TLS:-false}"
 INCLUDE_EXTERNAL_TLS="${INCLUDE_EXTERNAL_TLS:-false}"
+INCLUDE_EXTERNAL_BARE_TLS="${INCLUDE_EXTERNAL_BARE_TLS:-false}"
 
 option_enabled() {
 	case "$(printf '%s' "${1:-}" | tr '[:upper:]' '[:lower:]')" in
@@ -162,4 +165,8 @@ fi
 if option_enabled "$INCLUDE_BARE_DOMAIN"; then
 	replace_certificates "$BARE_DOMAIN_SECRET_NAME" "$BARE_DOMAIN_ARCHIVE"
 	replace_combined_certificate "$BARE_DOMAIN_COMBINED_SECRET_NAME" "$BARE_DOMAIN_ARCHIVE"
+fi
+
+if option_enabled "$INCLUDE_EXTERNAL_BARE_TLS"; then
+	create_tls_secret "$EXTERNAL_BARE_TLS_SECRET_NAME" "$BARE_DOMAIN_ARCHIVE"
 fi
