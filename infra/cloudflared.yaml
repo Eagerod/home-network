@@ -19,21 +19,22 @@ data:
 
     no-autoupdate: true
 
+    # For gateways, may want permanent svc references, rather than generated?
     ingress:
       - hostname: "blob.aleemhaji.com"
-        service: https://nginx-ingress-external-tcp.ingress-nginx.svc.cluster.local:443
+        service: https://envoy-default-external-d34d8881.envoy-gateway-system.svc.cluster.local:443
         originRequest:
           originServerName: "blob.aleemhaji.com"
       - hostname: "readme.aleemhaji.com"
-        service: https://nginx-ingress-external-tcp.ingress-nginx.svc.cluster.local:443
+        service: https://envoy-default-external-d34d8881.envoy-gateway-system.svc.cluster.local:443
         originRequest:
           originServerName: "readme.aleemhaji.com"
       - hostname: "internal.aleemhaji.com"
-        service: https://nginx-ingress-external-tcp.ingress-nginx.svc.cluster.local:443
+        service: https://envoy-default-external-d34d8881.envoy-gateway-system.svc.cluster.local:443
         originRequest:
           originServerName: "internal.aleemhaji.com"
       - hostname: "aleemhaji.com"
-        service: https://nginx-ingress-external-tcp.ingress-nginx.svc.cluster.local:443
+        service: https://envoy-default-external-d34d8881.envoy-gateway-system.svc.cluster.local:443
         originRequest:
           originServerName: "aleemhaji.com"
       - service: http_status:404
@@ -56,7 +57,7 @@ spec:
         - name: registry.internal.aleemhaji.com
       containers:
         - name: cloudflared
-          image: registry.internal.aleemhaji.com/cloudflare/cloudflared:2025.8.1
+          image: registry.internal.aleemhaji.com/cloudflare/cloudflared:2026.12.2
           args:
             - tunnel
             - --config

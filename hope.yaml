@@ -1289,8 +1289,8 @@ resources:
     parameters:
       - NAME=readme
     tags:: [garage]
-  - name: readme-external-ingress
-    file: garage/bucket-ingress-external.yaml
+  - name: readme-external-route
+    file: garage/bucket-route-external.yaml
     parameters:
       - NAME=readme
     tags:: [garage]
@@ -1299,8 +1299,8 @@ resources:
     parameters:
       - NAME=blob
     tags:: [garage]
-  - name: blob-external-ingress
-    file: garage/bucket-ingress-external.yaml
+  - name: blob-external-route
+    file: garage/bucket-route-external.yaml
     parameters:
       - NAME=blob
     tags:: [garage]

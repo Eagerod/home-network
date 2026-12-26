@@ -6,7 +6,7 @@ spec:
   parentRefs:
     - name: external
       namespace: default
-      sectionName: https
+      sectionName: https-wildcard
   hostnames:
     - ${NAME}.aleemhaji.com
   rules:
