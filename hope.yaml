@@ -4,11 +4,9 @@
 _:
   - &log_level trace
   - &metallb_address_range ADDRESS_RANGE=192.168.200.32-192.168.200.224
-  - &ingress_controller_service_ip LOAD_BALANCER_IP=192.168.200.64
-  - &ingress_controller_external_service_ip LOAD_BALANCER_IP=192.168.200.129
   - &forgejo_load_balancer_service_ip LOAD_BALANCER_IP=192.168.200.127
   - &wireguard_load_balancer_service_ip LOAD_BALANCER_IP=192.168.200.123
-  - &pihole_ingress_controller_ip INGRESS_IP=192.168.200.64
+  - &pihole_ingress_controller_ip INGRESS_IP=192.168.200.33
   - &unifi_controller_service_ip LOAD_BALANCER_IP=192.168.200.82
   - &unifi_controller_inform_url http://192.168.200.82:8080
   - &devbox_service_ip LOAD_BALANCER_IP=192.168.200.224
@@ -339,7 +337,7 @@ resources:
       chart: kubernetes-dashboard/kubernetes-dashboard
       version: "7.11.1"
   - name: kubernetes-dashboard-internal-route
-    file: infra/services/kubernetes-dashboard-ingress.yaml
+    file: infra/services/kubernetes-dashboard-routes.yaml
     tags: [apps, dashboard]
   - name: metrics-server
     file: metrics-server.yaml
@@ -416,114 +414,6 @@ resources:
   - name: gateway-external
     file: infra/cluster/gateway-external.yaml
     tags: [network, gateway]
-  - name: ingress-controller
-    file: infra/cluster/nginx-ingress-daemonset-plus-tcp-udp-proxy.yaml
-    tags: [network, ingress, ingress-internal]
-  - name: ingress-controller-external
-    file: infra/cluster/nginx-ingress-daemonset-external.yaml
-    tags: [network, ingress, ingress-external]
-  - name: ingress-controller-configs
-    inline: |
-      apiVersion: v1
-      kind: ConfigMap
-      metadata:
-        name: tcp-services
-      data:
-        22: "default/forgejo:22"
-        53: "default/pihole-tcp:53"
-        3306: "default/mysql:3306"
-        5432: "default/postgres:5432"
-      ---
-      apiVersion: v1
-      kind: ConfigMap
-      metadata:
-        name: udp-services
-      data:
-        53: "default/pihole-udp:53"
-    tags: [network, ingress, ingress-internal]
-  - name: ingress-controller-service
-    inline: |
-      apiVersion: v1
-      kind: Service
-      metadata:
-        name: nginx-ingress-tcp
-        labels:
-          app: nginx-ingress
-        namespace: ingress-nginx
-        annotations:
-          metallb.universe.tf/allow-shared-ip: ingress
-      spec:
-        externalTrafficPolicy: Local
-        ports:
-        - port: 80
-          name: http
-          protocol: TCP
-        - port: 443
-          name: https
-          protocol: TCP
-        - port: 3306
-          name: mysql
-          protocol: TCP
-        - port: 5432
-          name: postgres
-          protocol: TCP
-        type: LoadBalancer
-        loadBalancerIP: ${LOAD_BALANCER_IP}
-        selector:
-          app.kubernetes.io/name: ingress-nginx
-          app.kubernetes.io/instance: ingress-nginx
-      ---
-      apiVersion: v1
-      kind: Service
-      metadata:
-        name: nginx-ingress-udp
-        labels:
-          app: nginx-ingress
-        namespace: ingress-nginx
-        annotations:
-          metallb.universe.tf/allow-shared-ip: ingress
-      spec:
-        externalTrafficPolicy: Local
-        ports:
-        - port: 53
-          name: dns
-          protocol: UDP
-        type: LoadBalancer
-        loadBalancerIP: ${LOAD_BALANCER_IP}
-        selector:
-          app.kubernetes.io/name: ingress-nginx
-          app.kubernetes.io/instance: ingress-nginx
-    tags: [network, ingress, ingress-internal]
-    parameters:
-      - *ingress_controller_service_ip
-  - name: ingress-controller-service-external
-    inline: |
-      apiVersion: v1
-      kind: Service
-      metadata:
-        name: nginx-ingress-external-tcp
-        labels:
-          app: nginx-ingress-external
-        namespace: ingress-nginx
-        annotations:
-          metallb.universe.tf/allow-shared-ip: ingress-external
-      spec:
-        externalTrafficPolicy: Local
-        ports:
-        - port: 80
-          name: http
-          protocol: TCP
-        - port: 443
-          name: https
-          protocol: TCP
-        type: LoadBalancer
-        loadBalancerIP: ${LOAD_BALANCER_IP}
-        selector:
-          app.kubernetes.io/name: ingress-nginx
-          app.kubernetes.io/instance: ingress-nginx-external
-    tags: [network, ingress, ingress-external]
-    parameters:
-      - *ingress_controller_external_service_ip
   - name: local-path-provisioner
     file: infra/cluster/local-path-provisioner.yaml
     tags: [network, local-path-provisioner, woodpecker]
