@@ -1336,8 +1336,10 @@ resources:
         name: cloudflare-dns
       data:
         zone_id: ${CLOUDFLARE_ZONE_ID}
+        tunnel_cname: ${CLOUDFLARE_TUNNEL_CNAME}
     parameters:
       - CLOUDFLARE_ZONE_ID
+      - CLOUDFLARE_TUNNEL_CNAME
     tags: [certbot]
   - name: certbot-cron
     file: certbot/certbot.yaml
