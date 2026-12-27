@@ -218,7 +218,7 @@ resources:
       - SLACK_BOT_ALERTING_CHANNEL
       - INCLUDE_EXTERNAL_CERTS=false
       - INCLUDE_BARE_DOMAIN=false
-      - POD_KILLER_CONTAINER_RESTART_LIMIT=10
+      - POD_KILLER_CONTAINER_RESTART_LIMIT=9999
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
       - UPDATE_SECRETS_SCRIPT=infra/namespace/certbot-copy-script.sh
