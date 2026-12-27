@@ -90,6 +90,10 @@ spec:
                   value: "${INCLUDE_EXTERNAL_CERTS}"
                 - name: INCLUDE_BARE_DOMAIN
                   value: "${INCLUDE_BARE_DOMAIN}"
+                - name: INCLUDE_INTERNAL_TLS
+                  value: "${INCLUDE_INTERNAL_TLS}"
+                - name: INCLUDE_EXTERNAL_TLS
+                  value: "${INCLUDE_EXTERNAL_TLS}"
               volumeMounts:
                 - name: certbot-storage
                   mountPath: /etc/letsencrypt

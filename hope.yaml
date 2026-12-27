@@ -167,6 +167,8 @@ resources:
       - SLACK_BOT_ALERTING_CHANNEL
       - INCLUDE_EXTERNAL_CERTS=true
       - INCLUDE_BARE_DOMAIN=true
+      - INCLUDE_INTERNAL_TLS=true
+      - INCLUDE_EXTERNAL_TLS=true
       - POD_KILLER_CONTAINER_RESTART_LIMIT=10
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -184,6 +186,8 @@ resources:
       - SLACK_BOT_ALERTING_CHANNEL
       - INCLUDE_EXTERNAL_CERTS=true
       - INCLUDE_BARE_DOMAIN=true
+      - INCLUDE_INTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=10
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -201,6 +205,8 @@ resources:
       - SLACK_BOT_ALERTING_CHANNEL
       - INCLUDE_EXTERNAL_CERTS=false
       - INCLUDE_BARE_DOMAIN=false
+      - INCLUDE_INTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=10
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -218,6 +224,8 @@ resources:
       - SLACK_BOT_ALERTING_CHANNEL
       - INCLUDE_EXTERNAL_CERTS=false
       - INCLUDE_BARE_DOMAIN=false
+      - INCLUDE_INTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=10
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -235,6 +243,8 @@ resources:
       - SLACK_BOT_ALERTING_CHANNEL
       - INCLUDE_EXTERNAL_CERTS=false
       - INCLUDE_BARE_DOMAIN=false
+      - INCLUDE_INTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=9999
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -252,6 +262,8 @@ resources:
       - SLACK_BOT_ALERTING_CHANNEL
       - INCLUDE_EXTERNAL_CERTS=false
       - INCLUDE_BARE_DOMAIN=false
+      - INCLUDE_INTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=10
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -269,6 +281,8 @@ resources:
       - SLACK_BOT_ALERTING_CHANNEL
       - INCLUDE_EXTERNAL_CERTS=false
       - INCLUDE_BARE_DOMAIN=false
+      - INCLUDE_INTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=10
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -286,6 +300,8 @@ resources:
       - SLACK_BOT_ALERTING_CHANNEL
       - INCLUDE_EXTERNAL_CERTS=false
       - INCLUDE_BARE_DOMAIN=false
+      - INCLUDE_INTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=10
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -386,8 +402,11 @@ resources:
   - name: envoy-gateway-config
     file: infra/cluster/gateway-config.yaml
     tags: [network, gateway]
-  - name: internal-gateway
-    file: infra/cluster/internal-gateway.yaml
+  - name: gateway-internal
+    file: infra/cluster/gateway-internal.yaml
+    tags: [network, gateway]
+  - name: gateway-external
+    file: infra/cluster/gateway-external.yaml
     tags: [network, gateway]
   - name: ingress-controller
     file: infra/cluster/nginx-ingress-daemonset-plus-tcp-udp-proxy.yaml
