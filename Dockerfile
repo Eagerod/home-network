@@ -1,4 +1,4 @@
-FROM registry.internal.aleemhaji.com/hope:0.32.0
+FROM registry.internal.aleemhaji.com/hope:0.34.0
 
 LABEL org.label-schema.name="home-network"
 
