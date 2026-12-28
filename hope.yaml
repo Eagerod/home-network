@@ -1380,14 +1380,6 @@ resources:
     fileParameters:
       - EVENTS_SHELL_MONITOR_SCRIPT=shell-monitor/events-shell-monitor.sh
     tags: [shell-monitor]
-  - name: delete-manual-jobs-shell-monitor
-    file: shell-monitor/delete-manual-jobs-monitor.yaml
-    parameters:
-      - KUBE_NAMESPACE=default
-      - SLACK_BOT_ALERTING_CHANNEL
-    fileParameters:
-      - JOBS_SHELL_MONITOR_SCRIPT=shell-monitor/delete-manual-jobs-monitor.sh
-    tags: [shell-monitor]
   - name: home-network-image
     build:
       path: .
