@@ -182,6 +182,7 @@ spec:
     - woodpecker.home
   parentRefs:
     - name: internal
+      namespace: default
       port: 80
   rules:
     - filters:
@@ -206,6 +207,7 @@ spec:
   parentRefs:
     - name: internal
       port: 443
+      namespace: default
       sectionName: https
   rules:
     - backendRefs:
