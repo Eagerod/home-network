@@ -1119,20 +1119,6 @@ resources:
   - name: node-red
     file: node-red/node-red.yaml
     tags: [apps, node-red]
-  - name: blobstore-config
-    inline: |
-      apiVersion: v1
-      data:
-        database: ${BLOBSTORE_DATABASE_BASE64}
-      kind: Secret
-      metadata:
-        name: blobstore-secrets
-    parameters:
-      - BLOBSTORE_DATABASE_BASE64
-    tags: [apps, blobstore]
-  - name: blobstore
-    file: blobstore/blobstore.yaml
-    tags: [apps, blobstore]
   - name: garage-config
     inline: |
       apiVersion: v1
