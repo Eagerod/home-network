@@ -38,9 +38,23 @@ spec:
       sectionName: https
   rules:
     - backendRefs:
-        - name: kubernetes-dashboard-kong-proxy
-          port: 443
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: kubernetes-dashboard-backend
       matches:
         - path:
             type: PathPrefix
             value: /
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: kubernetes-dashboard-backend
+  namespace: kubernetes-dashboard
+spec:
+  endpoints:
+    - fqdn:
+        hostname: kubernetes-dashboard-kong-proxy.kubernetes-dashboard.svc.cluster.local
+        port: 443
+  tls:
+    insecureSkipVerify: true
