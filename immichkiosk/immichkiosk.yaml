@@ -88,38 +88,49 @@ spec:
   selector:
     app: immichkiosk
 ---
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
 metadata:
   name: immichkiosk-redirect
   namespace: immich
-  annotations:
-    nginx.ingress.kubernetes.io/temporal-redirect: https://immichkiosk.internal.aleemhaji.com
 spec:
-  ingressClassName: nginx
+  hostnames:
+    - immichkiosk
+    - immichkiosk.home
+  parentRefs:
+    - name: internal
+      namespace: default
+      port: 80
   rules:
-    - host: immichkiosk
-    - host: immichkiosk.home
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            hostname: immichkiosk.internal.aleemhaji.com
+            statusCode: 302
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
 ---
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
 metadata:
-  name: immichkiosk
+  name: immichkiosk-internal-aleemhaji-com
   namespace: immich
 spec:
-  ingressClassName: nginx
-  tls:
-    - hosts:
-        - immichkiosk.internal.aleemhaji.com
-      secretName: internal-certificate-files
+  hostnames:
+    - immichkiosk.internal.aleemhaji.com
+  parentRefs:
+    - name: internal
+      namespace: default
+      port: 443
+      sectionName: https
   rules:
-    - host: immichkiosk.internal.aleemhaji.com
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: immichkiosk
-                port:
-                  number: 3000
+    - backendRefs:
+        - name: immichkiosk
+          port: 3000
+      matches:
+        - path:
+            type: PathPrefix
+            value: /

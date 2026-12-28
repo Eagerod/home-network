@@ -1,0 +1,48 @@
+# Include the redirect "for free".
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: ${NAME}-redirect
+spec:
+  hostnames:
+    - ${NAME}
+    - ${NAME}.home
+  parentRefs:
+    - name: internal
+      port: 80
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            hostname: ${NAME}.internal.aleemhaji.com
+            statusCode: 302
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  annotations:
+  name: ${NAME}-internal-aleemhaji-com
+  namespace: default
+spec:
+  hostnames:
+    - ${NAME}.internal.aleemhaji.com
+  parentRefs:
+    - name: internal
+      port: 443
+      sectionName: https
+  rules:
+    - backendRefs:
+        - name: garage
+          port: 3902
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
+status:
+  parents: []

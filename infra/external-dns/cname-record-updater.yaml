@@ -8,8 +8,8 @@ kind: ClusterRole
 metadata:
   name: cname-manager
 rules:
-  - apiGroups: ["networking.k8s.io"]
-    resources: ["ingresses"]
+  - apiGroups: ["gateway.networking.k8s.io"]
+    resources: ["httproutes"]
     verbs: ["list", "watch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -60,10 +60,15 @@ spec:
           env:
             - name: SLACK_BOT_ALERTING_CHANNEL
               value: ${SLACK_BOT_ALERTING_CHANNEL}
-            - name: INGRESS_CLASS
-              value: nginx-external
+            - name: GATEWAY_NAME
+              value: external
             - name: CNAME_TARGET
-              value: aleemhaji.com
+              valueFrom:
+                configMapKeyRef:
+                  name: cloudflare-dns
+                  key: tunnel_cname
+            - name: CF_PROXY_ENABLED
+              value: "true"
             - name: CF_API_TOKEN
               valueFrom:
                 secretKeyRef:

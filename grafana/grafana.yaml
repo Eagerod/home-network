@@ -1,35 +1,44 @@
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
 metadata:
   namespace: monitoring
-  name: grafana-ingress-redirect
-  annotations:
-    nginx.ingress.kubernetes.io/temporal-redirect: https://grafana.internal.aleemhaji.com
+  name: grafana-redirect
 spec:
-  ingressClassName: nginx
+  hostnames:
+    - grafana
+    - grafana.home
+  parentRefs:
+    - name: internal
+      port: 80
   rules:
-    - host: grafana
-    - host: grafana.home
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            hostname: grafana.internal.aleemhaji.com
+            statusCode: 302
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
 ---
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
 metadata:
   namespace: monitoring
-  name: grafana-ingress
+  name: grafana-internal-aleemhaji-com
 spec:
-  ingressClassName: nginx
-  tls:
-    - hosts:
-        - grafana.internal.aleemhaji.com
-      secretName: internal-certificate-files
+  hostnames:
+    - grafana.internal.aleemhaji.com
+  parentRefs:
+    - name: internal
+      port: 443
+      sectionName: https
   rules:
-    - host: grafana.internal.aleemhaji.com
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: grafana
-                port:
-                  number: 3000
+    - backendRefs:
+        - name: grafana
+          port: 3000
+      matches:
+        - path:
+            type: PathPrefix
+            value: /

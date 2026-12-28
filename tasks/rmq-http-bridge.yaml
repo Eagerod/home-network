@@ -101,25 +101,24 @@ spec:
   selector:
     app: rmq-http-bridge-server
 ---
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
 metadata:
-  name: rmq-http-bridge
+  name: tasks-internal-aleemhaji-com
   namespace: tasks
 spec:
-  ingressClassName: nginx
-  tls:
-    - hosts:
-        - tasks.internal.aleemhaji.com
-      secretName: internal-certificate-files
+  hostnames:
+    - tasks.internal.aleemhaji.com
+  parentRefs:
+    - name: internal
+      namespace: default
+      port: 443
+      sectionName: https
   rules:
-    - host: tasks.internal.aleemhaji.com
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: rmq-http-bridge
-                port:
-                  number: 8080
+    - backendRefs:
+        - name: rmq-http-bridge
+          port: 8080
+      matches:
+        - path:
+            type: PathPrefix
+            value: /

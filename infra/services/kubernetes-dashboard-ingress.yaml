@@ -1,37 +1,60 @@
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
 metadata:
   namespace: kubernetes-dashboard
   name: dashboard-redirect
-  annotations:
-    nginx.ingress.kubernetes.io/temporal-redirect: https://dashboard.internal.aleemhaji.com
 spec:
-  ingressClassName: nginx
+  hostnames:
+    - dashboard
+    - dashboard.home
+  parentRefs:
+    - name: internal
+      namespace: default
+      port: 80
   rules:
-    - host: dashboard
-    - host: dashboard.home
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            hostname: dashboard.internal.aleemhaji.com
+            statusCode: 302
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
 ---
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
 metadata:
   namespace: kubernetes-dashboard
-  name: dashboard
-  annotations:
-    nginx.ingress.kubernetes.io/backend-protocol: "https"
+  name: dashboard-internal-aleemhaji-com
 spec:
-  ingressClassName: nginx
-  tls:
-    - hosts:
-        - dashboard.internal.aleemhaji.com
-      secretName: internal-certificate-files
+  hostnames:
+    - dashboard.internal.aleemhaji.com
+  parentRefs:
+    - name: internal
+      namespace: default
+      port: 443
+      sectionName: https
   rules:
-    - host: dashboard.internal.aleemhaji.com
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: kubernetes-dashboard-kong-proxy
-                port:
-                  number: 443
+    - backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: kubernetes-dashboard-backend
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: kubernetes-dashboard-backend
+  namespace: kubernetes-dashboard
+spec:
+  endpoints:
+    - fqdn:
+        hostname: kubernetes-dashboard-kong-proxy.kubernetes-dashboard.svc.cluster.local
+        port: 443
+  tls:
+    insecureSkipVerify: true

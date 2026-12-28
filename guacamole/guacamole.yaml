@@ -61,38 +61,51 @@ spec:
   selector:
     app: guacamole
 ---
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
 metadata:
   name: guacamole-redirect
-  annotations:
-    nginx.ingress.kubernetes.io/temporal-redirect: https://guacamole.internal.aleemhaji.com
 spec:
-  ingressClassName: nginx
+  hostnames:
+    - guacamole
+    - guacamole.home
+  parentRefs:
+    - name: internal
+      port: 80
   rules:
-    - host: guacamole
-    - host: guacamole.home
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            hostname: guacamole.internal.aleemhaji.com
+            statusCode: 302
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
 ---
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
 metadata:
-  name: guacamole
-  annotations:
-    nginx.ingress.kubernetes.io/rewrite-target: /guacamole/$1
+  name: guacamole-internal-aleemhaji-com
 spec:
-  ingressClassName: nginx
-  tls:
-    - hosts:
-        - guacamole.internal.aleemhaji.com
-      secretName: internal-certificate-files
+  hostnames:
+    - guacamole.internal.aleemhaji.com
+  parentRefs:
+    - name: internal
+      port: 443
+      sectionName: https
   rules:
-    - host: guacamole.internal.aleemhaji.com
-      http:
-        paths:
-          - path: /(.*)
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: guacamole
-                port:
-                  number: 8080
+    - backendRefs:
+        - name: guacamole
+          port: 8080
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /guacamole
+      matches:
+        - path:
+            type: PathPrefix
+            value: /

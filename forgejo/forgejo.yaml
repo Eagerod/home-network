@@ -90,17 +90,3 @@ spec:
       targetPort: 2222
   selector:
     app: forgejo
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: forgejo-gitea-redirect
-  namespace: dev
-  annotations:
-    nginx.ingress.kubernetes.io/temporal-redirect: https://forgejo.internal.aleemhaji.com
-spec:
-  ingressClassName: nginx
-  rules:
-    - host: gitea
-    - host: gitea.home
-    - host: gitea.internal.aleemhaji.com

@@ -79,41 +79,47 @@ spec:
   selector:
     app: firefly-iii
 ---
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
 metadata:
-  name: firefly-iii-redirect
-  annotations:
-    nginx.ingress.kubernetes.io/temporal-redirect: https://firefly.internal.aleemhaji.com
+  name: firefly-redirect
 spec:
-  ingressClassName: nginx
+  hostnames:
+    - firefly
+    - firefly.home
+  parentRefs:
+    - name: internal
+      port: 80
   rules:
-    - host: firefly
-    - host: firefly.home
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            hostname: firefly.internal.aleemhaji.com
+            statusCode: 302
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
 ---
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
 metadata:
-  name: firefly-iii
-  annotations:
-    nginx.ingress.kubernetes.io/proxy-body-size: "0"
-    nginx.ingress.kubernetes.io/proxy-connect-timeout: "600"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+  name: firefly-internal-aleemhaji-com
 spec:
-  ingressClassName: nginx
-  tls:
-    - hosts:
-        - firefly.internal.aleemhaji.com
-      secretName: internal-certificate-files
+  hostnames:
+    - firefly.internal.aleemhaji.com
+  parentRefs:
+    - name: internal
+      port: 443
+      sectionName: https
   rules:
-    - host: firefly.internal.aleemhaji.com
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: firefly-iii
-                port:
-                  number: 8080
+    - backendRefs:
+        - name: firefly-iii
+          port: 8080
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
+      timeouts:
+        backendRequest: 600s

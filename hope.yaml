@@ -4,11 +4,9 @@
 _:
   - &log_level trace
   - &metallb_address_range ADDRESS_RANGE=192.168.200.32-192.168.200.224
-  - &ingress_controller_service_ip LOAD_BALANCER_IP=192.168.200.64
-  - &ingress_controller_external_service_ip LOAD_BALANCER_IP=192.168.200.129
   - &forgejo_load_balancer_service_ip LOAD_BALANCER_IP=192.168.200.127
   - &wireguard_load_balancer_service_ip LOAD_BALANCER_IP=192.168.200.123
-  - &pihole_ingress_controller_ip INGRESS_IP=192.168.200.64
+  - &pihole_ingress_controller_ip INGRESS_IP=192.168.200.33
   - &unifi_controller_service_ip LOAD_BALANCER_IP=192.168.200.82
   - &unifi_controller_inform_url http://192.168.200.82:8080
   - &devbox_service_ip LOAD_BALANCER_IP=192.168.200.224
@@ -167,6 +165,29 @@ resources:
       - SLACK_BOT_ALERTING_CHANNEL
       - INCLUDE_EXTERNAL_CERTS=true
       - INCLUDE_BARE_DOMAIN=true
+      - INCLUDE_INTERNAL_TLS=true
+      - INCLUDE_EXTERNAL_TLS=true
+      - INCLUDE_EXTERNAL_BARE_TLS=true
+      - POD_KILLER_CONTAINER_RESTART_LIMIT=10
+      - JOB_RETENTION_WINDOW=1 month
+    fileParameters:
+      - UPDATE_SECRETS_SCRIPT=infra/namespace/certbot-copy-script.sh
+      - POD_KILLER_SCRIPT=infra/namespace/pod-killer-script.sh
+      - JOBS_SHELL_CLEANER_SCRIPT=infra/namespace/delete-manual-jobs-script.sh
+      - JOBS_SHELL_MONITOR_SCRIPT=infra/namespace/list-failed-jobs-script.sh
+    tags: [namespaces]
+  - name: envoy-gateway-system-namespace
+    file: infra/namespace/namespace.yaml
+    parameters:
+      - NAMESPACE=envoy-gateway-system
+      - DOCKER_REGISTRY_HOSTNAME
+      - DOCKER_CONFIG_JSON_FILE_CONTENTS_BASE64
+      - SLACK_BOT_ALERTING_CHANNEL
+      - INCLUDE_EXTERNAL_CERTS=true
+      - INCLUDE_BARE_DOMAIN=true
+      - INCLUDE_INTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_BARE_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=10
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -184,6 +205,9 @@ resources:
       - SLACK_BOT_ALERTING_CHANNEL
       - INCLUDE_EXTERNAL_CERTS=false
       - INCLUDE_BARE_DOMAIN=false
+      - INCLUDE_INTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_BARE_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=10
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -201,6 +225,9 @@ resources:
       - SLACK_BOT_ALERTING_CHANNEL
       - INCLUDE_EXTERNAL_CERTS=false
       - INCLUDE_BARE_DOMAIN=false
+      - INCLUDE_INTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_BARE_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=10
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -218,6 +245,9 @@ resources:
       - SLACK_BOT_ALERTING_CHANNEL
       - INCLUDE_EXTERNAL_CERTS=false
       - INCLUDE_BARE_DOMAIN=false
+      - INCLUDE_INTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_BARE_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=9999
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -235,6 +265,9 @@ resources:
       - SLACK_BOT_ALERTING_CHANNEL
       - INCLUDE_EXTERNAL_CERTS=false
       - INCLUDE_BARE_DOMAIN=false
+      - INCLUDE_INTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_BARE_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=10
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -252,6 +285,9 @@ resources:
       - SLACK_BOT_ALERTING_CHANNEL
       - INCLUDE_EXTERNAL_CERTS=false
       - INCLUDE_BARE_DOMAIN=false
+      - INCLUDE_INTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_BARE_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=10
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -269,6 +305,9 @@ resources:
       - SLACK_BOT_ALERTING_CHANNEL
       - INCLUDE_EXTERNAL_CERTS=false
       - INCLUDE_BARE_DOMAIN=false
+      - INCLUDE_INTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_TLS=false
+      - INCLUDE_EXTERNAL_BARE_TLS=false
       - POD_KILLER_CONTAINER_RESTART_LIMIT=10
       - JOB_RETENTION_WINDOW=1 month
     fileParameters:
@@ -283,16 +322,22 @@ resources:
   - name: calico
     file: infra/cluster/calico.yaml
     tags: [network]
+  - name: envoy-gateway-helm
+    helm:
+      namespace: envoy-gateway-system
+      release: gateway-helm
+      chart: oci://docker.io/envoyproxy/gateway-helm
+      version: "v1.9.4"
   - name: kubernetes-dashboard-helm
     helm:
       namespace: kubernetes-dashboard
       repo: kubernetes-dashboard
-      name: kubernetes-dashboard
+      release: kubernetes-dashboard
       path: https://kubernetes.github.io/dashboard/
       chart: kubernetes-dashboard/kubernetes-dashboard
       version: "7.11.1"
-  - name: kubernetes-dashboard-ingress
-    file: infra/services/kubernetes-dashboard-ingress.yaml
+  - name: kubernetes-dashboard-internal-route
+    file: infra/services/kubernetes-dashboard-routes.yaml
     tags: [apps, dashboard]
   - name: metrics-server
     file: metrics-server.yaml
@@ -357,114 +402,18 @@ resources:
       - METALLB_SYSTEM_MEMBERLIST_SECRET_KEY_BASE64
       - *metallb_address_range
     tags: [network, load-balancer]
-  - name: ingress-controller
-    file: infra/cluster/nginx-ingress-daemonset-plus-tcp-udp-proxy.yaml
-    tags: [network, ingress, ingress-internal]
-  - name: ingress-controller-external
-    file: infra/cluster/nginx-ingress-daemonset-external.yaml
-    tags: [network, ingress, ingress-external]
-  - name: ingress-controller-configs
-    inline: |
-      apiVersion: v1
-      kind: ConfigMap
-      metadata:
-        name: tcp-services
-      data:
-        22: "default/forgejo:22"
-        53: "default/pihole-tcp:53"
-        3306: "default/mysql:3306"
-        5432: "default/postgres:5432"
-      ---
-      apiVersion: v1
-      kind: ConfigMap
-      metadata:
-        name: udp-services
-      data:
-        53: "default/pihole-udp:53"
-    tags: [network, ingress, ingress-internal]
-  - name: ingress-controller-service
-    inline: |
-      apiVersion: v1
-      kind: Service
-      metadata:
-        name: nginx-ingress-tcp
-        labels:
-          app: nginx-ingress
-        namespace: ingress-nginx
-        annotations:
-          metallb.universe.tf/allow-shared-ip: ingress
-      spec:
-        externalTrafficPolicy: Local
-        ports:
-        - port: 80
-          name: http
-          protocol: TCP
-        - port: 443
-          name: https
-          protocol: TCP
-        - port: 3306
-          name: mysql
-          protocol: TCP
-        - port: 5432
-          name: postgres
-          protocol: TCP
-        type: LoadBalancer
-        loadBalancerIP: ${LOAD_BALANCER_IP}
-        selector:
-          app.kubernetes.io/name: ingress-nginx
-          app.kubernetes.io/instance: ingress-nginx
-      ---
-      apiVersion: v1
-      kind: Service
-      metadata:
-        name: nginx-ingress-udp
-        labels:
-          app: nginx-ingress
-        namespace: ingress-nginx
-        annotations:
-          metallb.universe.tf/allow-shared-ip: ingress
-      spec:
-        externalTrafficPolicy: Local
-        ports:
-        - port: 53
-          name: dns
-          protocol: UDP
-        type: LoadBalancer
-        loadBalancerIP: ${LOAD_BALANCER_IP}
-        selector:
-          app.kubernetes.io/name: ingress-nginx
-          app.kubernetes.io/instance: ingress-nginx
-    tags: [network, ingress, ingress-internal]
-    parameters:
-      - *ingress_controller_service_ip
-  - name: ingress-controller-service-external
-    inline: |
-      apiVersion: v1
-      kind: Service
-      metadata:
-        name: nginx-ingress-external-tcp
-        labels:
-          app: nginx-ingress-external
-        namespace: ingress-nginx
-        annotations:
-          metallb.universe.tf/allow-shared-ip: ingress-external
-      spec:
-        externalTrafficPolicy: Local
-        ports:
-        - port: 80
-          name: http
-          protocol: TCP
-        - port: 443
-          name: https
-          protocol: TCP
-        type: LoadBalancer
-        loadBalancerIP: ${LOAD_BALANCER_IP}
-        selector:
-          app.kubernetes.io/name: ingress-nginx
-          app.kubernetes.io/instance: ingress-nginx-external
-    tags: [network, ingress, ingress-external]
-    parameters:
-      - *ingress_controller_external_service_ip
+  - name: envoy-gateway-class
+    file: infra/cluster/gateway-class.yaml
+    tags: [network, gateway]
+  - name: envoy-gateway-config
+    file: infra/cluster/gateway-config.yaml
+    tags: [network, gateway]
+  - name: gateway-internal
+    file: infra/cluster/gateway-internal.yaml
+    tags: [network, gateway]
+  - name: gateway-external
+    file: infra/cluster/gateway-external.yaml
+    tags: [network, gateway]
   - name: local-path-provisioner
     file: infra/cluster/local-path-provisioner.yaml
     tags: [network, local-path-provisioner, woodpecker]
@@ -890,11 +839,6 @@ resources:
     fileParameters:
       - BACKUP_SCRIPT=uptime-kuma/backup.js
     tags: [apps, uptime-kuma]
-  - name: knowledge-ingress
-    file: garage/bucket-ingress-internal.yaml
-    parameters:
-      - NAME=knowledge
-    tags: [apps, web, logseq, knowledge]
   # endregion
   # region: NFS-Share + Port Forwarded Services
   # This block of services include resources that need access to shared
@@ -1220,36 +1164,41 @@ resources:
     parameters:
       - LOAD_BALANCER_IP=192.168.200.210
     tags: [garage]
-  - name: archive-ingress
-    file: garage/bucket-ingress-internal.yaml
+  - name: archive-internal-route
+    file: garage/bucket-route-internal.yaml
     parameters:
       - NAME=archive
     tags:: [garage]
-  - name: build-ingress
-    file: garage/bucket-ingress-internal.yaml
+  - name: build-internal-route
+    file: garage/bucket-route-internal.yaml
     parameters:
       - NAME=build
     tags:: [garage]
-  - name: readme-internal-ingress
-    file: garage/bucket-ingress-internal.yaml
+  - name: readme-internal-route
+    file: garage/bucket-route-internal.yaml
     parameters:
       - NAME=readme
     tags:: [garage]
-  - name: readme-external-ingress
-    file: garage/bucket-ingress-external.yaml
+  - name: readme-external-route
+    file: garage/bucket-route-external.yaml
     parameters:
       - NAME=readme
     tags:: [garage]
-  - name: blob-internal-ingress
-    file: garage/bucket-ingress-internal.yaml
+  - name: blob-internal-route
+    file: garage/bucket-route-internal.yaml
     parameters:
       - NAME=blob
     tags:: [garage]
-  - name: blob-external-ingress
-    file: garage/bucket-ingress-external.yaml
+  - name: blob-external-route
+    file: garage/bucket-route-external.yaml
     parameters:
       - NAME=blob
     tags:: [garage]
+  - name: knowledge-internal-route
+    file: garage/bucket-route-internal.yaml
+    parameters:
+      - NAME=knowledge
+    tags: [apps, web, logseq, knowledge]
   - name: garage-mirror-job-image
     build:
       path: garage/mirror-job
@@ -1387,8 +1336,10 @@ resources:
         name: cloudflare-dns
       data:
         zone_id: ${CLOUDFLARE_ZONE_ID}
+        tunnel_cname: ${CLOUDFLARE_TUNNEL_CNAME}
     parameters:
       - CLOUDFLARE_ZONE_ID
+      - CLOUDFLARE_TUNNEL_CNAME
     tags: [certbot]
   - name: certbot-cron
     file: certbot/certbot.yaml
